@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>IA Futbol Predicciones del Mundial</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+    <h1>⚽ IA Futbol</h1>
+
+    <label>Equipo A:</label>
+    <select id="equipo_a">
+        <option>México</option>
+        <option>Argentina</option>
+        <option>Brasil</option>
+        <option>Francia</option>
+        <option>España</option>
+    </select>
+
+    <label>Equipo B:</label>
+    <select id="equipo_b">
+        <option>Argentina</option>
+        <option>Brasil</option>
+        <option>México</option>
+        <option>Francia</option>
+        <option>España</option>
+    </select>
+
+
+    <button onclick="predecir()">Predecir</button>
+
+    <div id="resultado"></div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

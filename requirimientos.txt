@@ -1,0 +1,170 @@
+1. Creacion de la App
+2. Creacion de dataset.csv
+
+nivel_rival,goles_favor,goles_contra,resultado
+9,0,0,0.5
+5,4,0,1
+4,1,0,1
+6,1,0,1
+8,0,4,0
+7,2,1,1
+8,1,2,0
+3,3,0,1
+
+🧠 ¿Qué significa cada columna?
+nivel_rival → dificultad (1–10)
+goles_favor → ataque
+goles_contra → defensa
+resultado:
+1 = gana
+0.5 = empate
+0 = pierde
+
+👉 Esto es lo que la red aprende.
+
+3. Paso 3 red neuronal (model.py)
+import pandas as pd
+import numpy as np
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Dense
+
+# Cargar datos
+data = pd.read_csv("data/dataset.csv")
+
+# Separar entradas (X) y salidas (y)
+X = data[["nivel_rival", "goles_favor", "goles_contra"]].values
+y = data["resultado"].values
+
+# Crear modelo
+model = Sequential()
+
+# Capa 1 (entrada)
+model.add(Dense(8, input_dim=3, activation='relu'))
+
+# Capa 2 (oculta)
+model.add(Dense(4, activation='relu'))
+
+# Capa 3 (salida)
+model.add(Dense(1, activation='sigmoid'))
+
+# Compilar modelo
+model.compile(
+    loss='mean_squared_error',
+    optimizer='adam'
+)
+
+# Entrenar
+model.fit(X, y, epochs=200, verbose=0)
+
+# Guardar modelo
+model.save("app/modelo_futbol.h5")
+
+print("Modelo entrenado y guardado")
+
+🧠 EXPLICACIÓN CLARA
+🔹 Sequential()
+
+👉 Es una red neuronal en capas (una tras otra)
+
+🔹 Dense(8, input_dim=3)
+
+👉 Capa con 8 neuronas
+👉 input_dim=3 porque tienes 3 datos de entrada
+
+🔹 activation='relu'
+
+👉 Función que ayuda a aprender patrones complejos
+
+🔹 Dense(1, activation='sigmoid')
+
+👉 1 salida (probabilidad entre 0 y 1)
+
+🔹 loss='mean_squared_error'
+
+👉 Mide qué tan mal está prediciendo
+
+🔹 optimizer='adam'
+
+👉 Algoritmo que ajusta los pesos automáticamente
+
+🔹 epochs=200
+
+👉 Cuántas veces aprende del dataset
+
+4. Predictor (lógica de negocio) 
+(predictor.py)
+
+import numpy as np
+from tensorflow.keras.models import load_model
+
+# Cargar modelo entrenado
+model = load_model("app/modelo_futbol.h5")
+
+def predecir(nivel_rival, goles_favor, goles_contra):
+    entrada = np.array([[nivel_rival, goles_favor, goles_contra]])
+    pred = model.predict(entrada)[0][0]
+
+    if pred > 0.7:
+        resultado = "Victoria"
+    elif pred > 0.4:
+        resultado = "Empate"
+    else:
+        resultado = "Derrota"
+
+    return {
+        "probabilidad": float(pred),
+        "resultado": resultado
+    }
+
+🧠 ¿Qué hace esto?
+
+👉 Convierte datos → predicción
+
+5. API(FASTAPI)
+
+from fastapi import FastAPI
+from app.predictor import predecir
+
+app = FastAPI()
+
+@app.get("/")
+def home():
+    return {"mensaje": "API Football AI funcionando"}
+
+@app.get("/predict")
+def predict(nivel_rival: int, goles_favor: int, goles_contra: int):
+    resultado = predecir(nivel_rival, goles_favor, goles_contra)
+
+    # Análisis tipo experto
+    analisis = ""
+
+    if nivel_rival >= 8:
+        analisis = "Rival fuerte, partido complicado"
+    elif nivel_rival >= 5:
+        analisis = "Partido equilibrado"
+    else:
+        analisis = "Alta probabilidad de dominio"
+
+    return {
+        "prediccion": resultado,
+        "analisis": analisis
+    }
+
+🧠 ¿Qué es FastAPI?
+
+👉 Es como un puente entre tu modelo y el mundo
+
+Te permite hacer
+
+http://localhost:8000/predict?nivel_rival=8&goles_favor=1&goles_contra=2
+
+6. instalar dependencias
+
+con Bash
+
+pip install fastapi uvicorn tensorflow pandas numpy
+
+6.1 entrenar modelo
+
+python app/model.py
+ 
